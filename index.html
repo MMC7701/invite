@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>You're Invited — Lunch &amp; Drinks</title>
+<style>
+  :root{
+    --bg:#FFFFFF;
+    --ink:#181818;
+    --accent:#B53D5A;
+    --soft:#D9D9D9;
+    --accent-light:#F6E9ED;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{background:var(--bg);color:var(--ink);}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.5;
+    overflow-x:hidden;
+  }
+  .wrap{
+    max-width:480px;
+    margin:0 auto;
+    padding:28px 22px 48px;
+  }
+
+  /* ── Header ── */
+  .eyebrow{
+    text-align:center;
+    letter-spacing:.35em;
+    text-transform:uppercase;
+    font-size:12px;
+    color:var(--accent);
+    font-weight:600;
+    animation:fadeDown .8s ease both;
+  }
+  h1{
+    font-family:Georgia,"Times New Roman",serif;
+    text-align:center;
+    font-size:44px;
+    line-height:1.12;
+    font-weight:400;
+    margin:14px 0 6px;
+    animation:fadeDown .8s .15s ease both;
+  }
+  h1 em{font-style:italic;color:var(--accent);}
+  .sub{
+    text-align:center;
+    color:#666;
+    font-size:15px;
+    animation:fadeDown .8s .3s ease both;
+  }
+  .rule{
+    display:flex;align-items:center;gap:12px;
+    margin:26px 0;
+    animation:fadeIn 1s .4s ease both;
+  }
+  .rule::before,.rule::after{content:"";flex:1;height:1px;background:var(--soft);}
+  .rule span{color:var(--accent);font-size:14px;}
+
+  /* ── Detail rows ── */
+  .details{display:grid;gap:14px;animation:fadeIn 1s .5s ease both;}
+  .row{
+    display:flex;gap:14px;align-items:flex-start;
+    background:var(--accent-light);
+    border-radius:14px;
+    padding:14px 16px;
+  }
+  .row .ico{
+    flex:0 0 auto;
+    width:38px;height:38px;
+    border-radius:50%;
+    background:var(--bg);
+    display:flex;align-items:center;justify-content:center;
+    font-size:18px;
+    box-shadow:0 1px 3px rgba(24,24,24,.08);
+  }
+  .row .txt b{display:block;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);margin-bottom:2px;}
+  .row .txt span{font-size:16px;}
+  .row .txt small{display:block;color:#666;font-size:13px;margin-top:2px;}
+
+  /* ── Section titles ── */
+  h2{
+    font-family:Georgia,"Times New Roman",serif;
+    font-weight:400;
+    font-size:22px;
+    text-align:center;
+    margin:36px 0 4px;
+  }
+  .hint{text-align:center;color:#888;font-size:13px;margin-bottom:14px;}
+
+  /* ── Map ── */
+  .map{
+    display:block;
+    border-radius:16px;
+    overflow:hidden;
+    border:1px solid var(--soft);
+    box-shadow:0 4px 14px rgba(24,24,24,.08);
+    text-decoration:none;
+    position:relative;
+    transition:transform .15s ease;
+  }
+  .map:active{transform:scale(.98);}
+  .map svg{display:block;width:100%;height:auto;}
+  .map .badge{
+    position:absolute;bottom:10px;right:10px;
+    background:var(--accent);color:#fff;
+    font-size:12px;font-weight:600;
+    padding:7px 12px;border-radius:999px;
+    box-shadow:0 2px 8px rgba(181,61,90,.4);
+  }
+  @keyframes pinBounce{
+    0%,100%{transform:translateY(0);}
+    50%{transform:translateY(-7px);}
+  }
+  .pin{animation:pinBounce 1.6s ease-in-out infinite;transform-origin:center bottom;}
+  @keyframes pulse{
+    0%{transform:scale(.6);opacity:.55;}
+    100%{transform:scale(2.4);opacity:0;}
+  }
+  .pulse{animation:pulse 1.6s ease-out infinite;transform-origin:center;transform-box:fill-box;}
+
+  /* ── Buttons ── */
+  .btn{
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    width:100%;
+    border:none;border-radius:14px;
+    font-size:17px;font-weight:600;
+    padding:16px 18px;
+    cursor:pointer;
+    font-family:inherit;
+    transition:transform .12s ease, box-shadow .12s ease;
+  }
+  .btn:active{transform:scale(.97);}
+  .party{
+    background:var(--accent);color:#fff;
+    box-shadow:0 6px 18px rgba(181,61,90,.35);
+    font-size:19px;
+    padding:18px;
+  }
+  .rsvp-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .yes{background:var(--ink);color:#fff;}
+  .no{background:var(--bg);color:var(--ink);border:2px solid var(--soft);}
+
+  /* ── Toast ── */
+  .toast{
+    position:fixed;left:50%;bottom:26px;
+    transform:translate(-50%,90px);
+    background:var(--ink);color:#fff;
+    font-size:14px;font-weight:500;
+    padding:13px 20px;border-radius:999px;
+    box-shadow:0 8px 24px rgba(24,24,24,.3);
+    transition:transform .35s cubic-bezier(.2,.9,.3,1.2);
+    z-index:60;
+    max-width:88vw;text-align:center;
+    pointer-events:none;
+  }
+  .toast.show{transform:translate(-50%,0);}
+
+  /* ── Confetti canvas ── */
+  #confetti{
+    position:fixed;inset:0;
+    pointer-events:none;
+    z-index:50;
+  }
+
+  footer{
+    margin-top:40px;text-align:center;
+    color:#999;font-size:13px;
+  }
+  footer span{color:var(--accent);}
+
+  @keyframes fadeDown{from{opacity:0;transform:translateY(-14px);}to{opacity:1;transform:none;}}
+  @keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+
+  /* ── "Open in browser" banner: visible only when JavaScript is NOT running ── */
+  .open-banner{
+    background:var(--accent);
+    color:#fff;
+    padding:16px 20px;
+    font-size:15px;
+    line-height:1.55;
+    text-align:center;
+  }
+  .open-banner b{display:block;font-size:16px;margin-bottom:6px;}
+  .open-banner .step{
+    display:block;
+    background:rgba(255,255,255,.14);
+    border-radius:10px;
+    padding:8px 12px;
+    margin-top:8px;
+    font-size:14px;
+  }
+</style>
+</head>
+<body>
+<div class="open-banner" id="openBanner">
+  <b>&#128075; Almost there!</b>
+  You're looking at a preview &mdash; the buttons don't work here yet.
+  <span class="step"><b style="display:inline;font-size:14px;">iPhone:</b> tap the share icon <span style="white-space:nowrap;">(&#11014;&#65039; square with arrow)</span>, then choose &ldquo;Open in Safari&rdquo;</span>
+  <span class="step"><b style="display:inline;font-size:14px;">Android:</b> open the file with Chrome</span>
+</div>
+<script>document.getElementById('openBanner').style.display = 'none';</script>
+<canvas id="confetti"></canvas>
+
+<div class="wrap">
+
+  <p class="eyebrow">You're invited</p>
+  <h1>Lunch <em>&amp;</em> Drinks</h1>
+  <p class="sub">Come join us for a relaxed afternoon together</p>
+
+  <div class="rule"><span>&#10022;</span></div>
+
+  <div class="details">
+    <div class="row">
+      <div class="ico">&#128197;</div>
+      <div class="txt"><b>Date</b><span>Saturday, August 1st</span></div>
+    </div>
+    <div class="row">
+      <div class="ico">&#128336;</div>
+      <div class="txt"><b>Time</b><span>11:00 &ndash; 16:00</span></div>
+    </div>
+    <div class="row">
+      <div class="ico">&#128205;</div>
+      <div class="txt"><b>Where</b><span>Het Bosje 177<br>3253 CD Ouddorp</span></div>
+    </div>
+    <div class="row">
+      <div class="ico">&#128663;</div>
+      <div class="txt"><b>Parking</b><span>Across from the park</span><small>in the regular neighborhood streets</small></div>
+    </div>
+  </div>
+
+  <h2>Find us here</h2>
+  <p class="hint">Tap the map to open the exact location</p>
+
+  <a class="map" href="https://www.google.com/maps/search/?api=1&amp;query=Het+Bosje+177%2C+3253+CD+Ouddorp" target="_blank" rel="noopener">
+    <svg viewBox="0 0 440 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Stylized map of Het Bosje, Ouddorp">
+      <rect width="440" height="300" fill="#FAFAFA"/>
+      <!-- park -->
+      <rect x="30" y="150" width="150" height="120" rx="14" fill="#EDEDED" stroke="#D9D9D9"/>
+      <circle cx="65" cy="185" r="12" fill="#D9D9D9"/>
+      <circle cx="95" cy="230" r="15" fill="#D9D9D9"/>
+      <circle cx="140" cy="195" r="11" fill="#D9D9D9"/>
+      <circle cx="150" cy="245" r="12" fill="#D9D9D9"/>
+      <text x="105" y="165" text-anchor="middle" font-size="13" font-style="italic" fill="#999" font-family="Georgia,serif">park</text>
+      <!-- roads -->
+      <path d="M0 120 H440" stroke="#D9D9D9" stroke-width="18" fill="none"/>
+      <path d="M210 120 V300" stroke="#D9D9D9" stroke-width="14" fill="none"/>
+      <path d="M210 210 H440" stroke="#D9D9D9" stroke-width="12" fill="none"/>
+      <path d="M0 120 H440" stroke="#FFFFFF" stroke-width="2" stroke-dasharray="10 12" fill="none"/>
+      <!-- houses -->
+      <g fill="#E4E4E4" stroke="#D0D0D0">
+        <rect x="40" y="60" width="34" height="28" rx="4"/>
+        <rect x="95" y="52" width="34" height="30" rx="4"/>
+        <rect x="150" y="62" width="34" height="26" rx="4"/>
+        <rect x="250" y="55" width="34" height="30" rx="4"/>
+        <rect x="305" y="63" width="34" height="26" rx="4"/>
+        <rect x="360" y="52" width="34" height="30" rx="4"/>
+        <rect x="240" y="150" width="32" height="26" rx="4"/>
+        <rect x="240" y="240" width="32" height="26" rx="4"/>
+        <rect x="370" y="240" width="32" height="26" rx="4"/>
+      </g>
+      <!-- highlighted house -->
+      <rect x="300" y="148" width="40" height="32" rx="5" fill="#F6E9ED" stroke="#B53D5A" stroke-width="2"/>
+      <!-- pin -->
+      <circle cx="320" cy="164" r="10" fill="#B53D5A" opacity=".45" class="pulse"/>
+      <g class="pin">
+        <path d="M320 176 c-13 -15 -20 -24 -20 -34 a20 20 0 1 1 40 0 c0 10 -7 19 -20 34 z" fill="#B53D5A"/>
+        <circle cx="320" cy="141" r="7.5" fill="#FFFFFF"/>
+      </g>
+      <text x="320" y="200" text-anchor="middle" font-size="13" font-weight="bold" fill="#181818" font-family="Arial,sans-serif">Het Bosje 177</text>
+    </svg>
+    <span class="badge">Open in Maps &#8599;</span>
+  </a>
+
+  <h2>Let the party begin</h2>
+  <p class="hint">Go on&hellip; press it</p>
+  <button class="btn party" id="partyBtn">&#127881; PARTY!</button>
+
+  <h2>Will you be there?</h2>
+  <p class="hint">Tap a button, then paste the reply in WhatsApp</p>
+  <div class="rsvp-grid">
+    <button class="btn yes" id="rsvpYes">&#127881; I'll be there</button>
+    <button class="btn no" id="rsvpNo">&#128546; Can't make it</button>
+  </div>
+
+  <footer>We hope to see you there <span>&#9829;</span></footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  /* ---------- Toast ---------- */
+  var toast = document.getElementById('toast');
+  var toastTimer = null;
+  function showToast(msg){
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toast.classList.remove('show'); }, 2800);
+  }
+
+  /* ---------- Clipboard ---------- */
+  function copyText(text, okMsg){
+    function fallback(){
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly','');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch(e){}
+      document.body.removeChild(ta);
+      if (ok) {
+        showToast(okMsg);
+      } else {
+        /* last resort: show the text pre-selected so it can be copied manually */
+        window.prompt('Copy this reply:', text);
+      }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function(){ showToast(okMsg); }, fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  /* ---------- Confetti ---------- */
+  var canvas = document.getElementById('confetti');
+  var ctx = canvas.getContext('2d');
+  var particles = [];
+  var running = false;
+  var DPR = Math.min(window.devicePixelRatio || 1, 2);
+
+  function sizeCanvas(){
+    canvas.width  = window.innerWidth * DPR;
+    canvas.height = window.innerHeight * DPR;
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+  sizeCanvas();
+  window.addEventListener('resize', sizeCanvas);
+
+  var COLORS = ['#B53D5A', '#D98CA0', '#F0C6D1', '#181818', '#D9D9D9', '#E8B24B'];
+
+  function burst(x, y, count){
+    for (var i = 0; i < count; i++){
+      var angle = -Math.PI/2 + (Math.random() - 0.5) * Math.PI * 0.9;
+      var speed = 7 + Math.random() * 9;
+      particles.push({
+        x: x, y: y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        w: 6 + Math.random() * 6,
+        h: 4 + Math.random() * 5,
+        color: COLORS[(Math.random() * COLORS.length) | 0],
+        rot: Math.random() * Math.PI * 2,
+        vr: (Math.random() - 0.5) * 0.3,
+        shape: Math.random() < 0.25 ? 'circle' : 'rect',
+        life: 0,
+        maxLife: 140 + Math.random() * 60
+      });
+    }
+    if (!running){ running = true; lastFrame = 0; requestAnimationFrame(tick); }
+  }
+
+  var lastFrame = 0;
+  function tick(now){
+    /* time-based physics: consistent speed even if the browser throttles frames */
+    var dt = lastFrame ? Math.min(now - lastFrame, 100) / 16.67 : 1;
+    lastFrame = now;
+    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    for (var i = particles.length - 1; i >= 0; i--){
+      var p = particles[i];
+      p.life += dt;
+      p.vy += 0.22 * dt;     /* gravity */
+      p.vx *= Math.pow(0.99, dt);
+      p.vy *= Math.pow(0.995, dt);
+      p.x += (p.vx + Math.sin(p.life * 0.08 + p.rot) * 0.6) * dt;
+      p.y += p.vy * dt;
+      p.rot += p.vr * dt;
+      var fade = p.life > p.maxLife - 30 ? Math.max(0, (p.maxLife - p.life) / 30) : 1;
+      if (p.life >= p.maxLife || p.y > window.innerHeight + 30){
+        particles.splice(i, 1);
+        continue;
+      }
+      ctx.save();
+      ctx.globalAlpha = fade;
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = p.color;
+      if (p.shape === 'circle'){
+        ctx.beginPath();
+        ctx.arc(0, 0, p.w / 2, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        /* fake 3D flutter by squashing width */
+        var squash = Math.abs(Math.sin(p.life * 0.15 + p.rot));
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w * (0.3 + 0.7 * squash), p.h);
+      }
+      ctx.restore();
+    }
+    if (particles.length){
+      requestAnimationFrame(tick);
+    } else {
+      running = false;
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    }
+  }
+
+  function buttonBurst(btn, count){
+    var r = btn.getBoundingClientRect();
+    burst(r.left + r.width / 2, r.top + r.height / 2, count);
+  }
+
+  /* ---------- Wire up ---------- */
+  var partyBtn = document.getElementById('partyBtn');
+  partyBtn.addEventListener('click', function(){
+    buttonBurst(partyBtn, 130);
+    /* two side bursts for a fuller screen */
+    setTimeout(function(){ burst(window.innerWidth * 0.15, window.innerHeight * 0.35, 45); }, 150);
+    setTimeout(function(){ burst(window.innerWidth * 0.85, window.innerHeight * 0.35, 45); }, 300);
+  });
+
+  document.getElementById('rsvpYes').addEventListener('click', function(){
+    copyText("Thanks for the invite, I will be there! 🎉",
+             "Reply copied! Now paste it in WhatsApp ✓");
+    buttonBurst(this, 60);
+  });
+
+  document.getElementById('rsvpNo').addEventListener('click', function(){
+    copyText("Thanks for the invite, unfortunately I won't be able to make it.",
+             "Reply copied! Now paste it in WhatsApp ✓");
+  });
+})();
+</script>
+</body>
+</html>
